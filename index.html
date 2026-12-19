@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#6C5CE7">
+<title>DayDone — To-Do</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--p:#6C5CE7;--p2:#A29BFE;--bg:#F6F5FF;--card:#fff;--text:#1E1E3A;--mut:#8A8AA3;--line:#EAE8F5;--h:#E84393;--m:#FDCB6E;--l:#00B894;--r:18px}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px 14px 90px}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 4px 14px}
+header h1{font-size:30px;letter-spacing:-.5px}header h1 span{color:var(--p)}
+header p{color:var(--mut);font-size:13px;margin-top:2px}
+.dateBadge{background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.hero{background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:#fff;border-radius:22px;padding:18px;box-shadow:0 12px 30px rgba(108,92,231,.28)}
+.hero-top{display:flex;justify-content:space-between;align-items:center}
+.hero-top b{font-size:15px}.hero-top span{font-size:12px;opacity:.85;background:rgba(255,255,255,.22);padding:5px 9px;border-radius:999px;font-weight:700}
+.big{font-size:38px;font-weight:900;line-height:1;margin:12px 0 4px}.big small{font-size:15px;font-weight:600;opacity:.85}
+.bar{height:11px;background:rgba(255,255,255,.3);border-radius:999px;overflow:hidden;margin:12px 0 8px}
+.fill{height:100%;width:0%;background:#fff;border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.hero small{opacity:.9;font-size:12.5px}
+.add{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin:14px 0}
+.add input{width:100%;border:2px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;outline:none;font-family:inherit}
+.add input:focus{border-color:var(--p)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row select{flex:1;min-width:130px;border:1.5px solid var(--line);background:#F9F8FF;border-radius:10px;padding:11px 8px;font-size:14px;font-weight:600;outline:none;color:var(--text)}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:800;font-size:14px;cursor:pointer;background:var(--p);color:#fff;flex:1;min-width:110px;box-shadow:0 6px 16px rgba(108,92,231,.3)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#EEF2FF;color:var(--p);box-shadow:none}
+.tabs{display:flex;background:#EDEBFA;border-radius:12px;padding:4px;gap:4px;margin:14px 0 10px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--mut);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--p);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tabs button i{font-style:normal;font-size:11px;background:#E0DFFF;padding:2px 6px;border-radius:99px;margin-left:4px}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+.chip{border:1.5px solid var(--line);background:#fff;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--text);color:#fff;border-color:var(--text)}
+.count{font-size:13px;color:var(--mut);margin:2px 4px 10px;font-weight:600}
+.list{display:flex;flex-direction:column;gap:10px}
+.task{background:var(--card);border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.check{width:26px;height:26px;min-width:26px;border:2px solid #D5D0F0;border-radius:50%;background:#fff;cursor:pointer;display:grid;place-items:center;font-size:15px;color:#fff;margin-top:1px}
+.check.done{background:var(--l);border-color:var(--l)}
+.body{flex:1;min-width:0}.body h3{font-size:15.5px;line-height:1.35;word-break:break-word}
+.done h3{text-decoration:line-through;color:#A0A0B8}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px}
+.p-H{background:#FFE3EE;color:#C0392B}.p-M{background:#FFF3D6;color:#9A7B00}.p-L{background:#D9F7EF;color:#007A63}
+.c-Personal{background:#E8E6FF;color:#5B4DB8}.c-Work{background:#DBEAFE;color:#1E40AF}.c-Home{background:#FDE8D7;color:#9A3412}.c-Errands{background:#E0F2FE;color:#075985}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}.dot.H{background:var(--h)}.dot.M{background:#E67E22}.dot.L{background:var(--l)}
+.del{background:#FFF0F3;color:#E84393;border:0;width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:16px}
+.empty{text-align:center;padding:38px 20px;background:#fff;border:1.5px dashed #DDD8F5;border-radius:20px;color:var(--mut)}
+.empty div{font-size:42px;margin-bottom:8px}.empty b{color:var(--text);font-size:16px}
+.footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:10}
+.footer-in{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.footer-in span{font-size:13px;font-weight:700;color:var(--mut)}
+.footer-in button{margin-left:auto;border:0;background:#FFF0F3;color:#D63031;font-weight:800;padding:10px 14px;border-radius:10px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);background:#1E1E3A;color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:20;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:600px){body{padding:28px 16px 90px}.big{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Day<span>Done</span> ✨</h1><p id="todayText">Your tasks, beautifully organized</p></div>
+    <div class="dateBadge" id="dateBadge">—</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-top"><b>🌅 Daily Progress</b><span id="streak">🔥 0 day streak</span></div>
+    <div class="big"><span id="doneCount">0</span><small> / <span id="totalCount">0</span> tasks done</small></div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <small id="heroMsg">Add your first task to get started!</small>
+  </section>
+
+  <form class="add" id="form">
+    <input id="input" placeholder="What needs to be done? e.g. Buy groceries" maxlength="120" autocomplete="off" required>
+    <div class="row">
+      <select id="priority"><option value="High">🔴 High priority</option><option value="Medium" selected>🟠 Medium priority</option><option value="Low">🟢 Low priority</option></select>
+      <select id="category"><option>Personal</option><option>Work</option><option>Home</option><option>Errands</option></select>
+    </div>
+    <div class="row"><button class="btn" type="submit">+ Add Task</button><button class="btn ghost" type="button" id="sampleBtn">✨ Add Sample Tasks</button></div>
+  </form>
+
+  <nav class="tabs">
+    <button data-tab="all" class="on">All <i id="cAll">0</i></button>
+    <button data-tab="active">Active <i id="cActive">0</i></button>
+    <button data-tab="completed">Completed <i id="cDone">0</i></button>
+  </nav>
+
+  <div class="filters" id="pFilters">
+    <button class="chip on" data-p="All">⚡ All Priorities</button>
+    <button class="chip" data-p="High">🔴 High</button>
+    <button class="chip" data-p="Medium">🟠 Medium</button>
+    <button class="chip" data-p="Low">🟢 Low</button>
+  </div>
+  <div class="filters" id="cFilters">
+    <button class="chip on" data-c="All">🏷️ All Categories</button>
+    <button class="chip" data-c="Personal">💜 Personal</button>
+    <button class="chip" data-c="Work">💼 Work</button>
+    <button class="chip" data-c="Home">🏠 Home</button>
+    <button class="chip" data-c="Errands">🛒 Errands</button>
+  </div>
+
+  <p class="count" id="showing"></p>
+  <main class="list" id="list"></main>
+</div>
+
+<footer class="footer"><div class="footer-in"><span id="footerInfo">💾 Saved automatically</span><button id="clearDone">Clear completed</button><button id="clearAll" style="background:#F1F1F5;color:#555">Clear all</button></div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='daydone_tasks_v1', ST='daydone_streak_v1';
+let tasks=JSON.parse(localStorage.getItem(KEY)||'[]');
+let state={tab:'all',priority:'All',category:'All'};
+let toastTimer;
+const $=id=>document.getElementById(id);
+const todayStr=new Date().toISOString().slice(0,10);
+
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+
+function render(){
+  const done=tasks.filter(t=>t.done).length, total=tasks.length;
+  const pct=total?Math.round(done/total*100):0;
+  $('doneCount').textContent=done;$('totalCount').textContent=total;
+  $('fill').style.width=pct+'%';
+  $('cAll').textContent=total;$('cActive').textContent=total-done;$('cDone').textContent=done;
+  $('heroMsg').textContent=!total?'Add your first task to get started!':done===total?'🎉 Amazing! All tasks complete for today!':pct>=50?`Great momentum! ${pct}% done — keep going!`:`You are ${pct}% there. One small step at a time!`;
+  $('footerInfo').textContent=total?`📋 ${total-done} remaining • ${done} done • 💾 Saved`:'💾 Saved automatically';
+  let streak=parseInt(localStorage.getItem(ST)||'0');
+  $('streak').textContent=`🔥 ${streak} day streak`;
+  // Filter
+  let list=tasks.filter(t=>(state.tab==='all'||(state.tab==='active'?!t.done:t.done))&&(state.priority==='All'||t.priority===state.priority)&&(state.category==='All'||t.category===state.category));
+  list.sort((a,b)=>(a.done-b.done)||({High:0,Medium:1,Low:2}[a.priority]-{High:0,Medium:1,Low:2}[b.priority])||b.created-a.created);
+  $('showing').textContent=list.length===total?`Showing ${list.length} task${list.length!==1?'s':''}`:`Showing ${list.length} of ${total} task${total!==1?'s':''}`;
+  const el=$('list');
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><div>${total?'🎉':'📝'}</div><b>${total?'Nothing here!':'No tasks yet'}</b><p style="margin-top:5px">${total?'Try changing filters, or enjoy this moment.':'Add a task above to start your day.'}</p></div>`;
+    return;
+  }
+  el.innerHTML=list.map(t=>`
+    <article class="task ${t.done?'done':''}" data-id="${t.id}">
+      <button class="check ${t.done?'done':''}" data-act="toggle" aria-label="Toggle">${t.done?'✓':''}</button>
+      <div class="body"><h3>${escapeHtml(t.text)}</h3>
+        <div class="meta"><span class="pill p-${t.priority[0]}">${t.priority} Priority</span><span class="pill c-${t.category}">${t.category}</span><span class="pill" style="background:#F2F2F8;color:#888">${new Date(t.created).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div>
+      </div><span class="dot ${t.priority[0]}"></span>
+      <button class="del" data-act="del" aria-label="Delete">🗑</button>
+    </article>`).join('');
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function addTask(text,priority,category){
+  tasks.unshift({id:Date.now()+Math.random(),text:text.trim(),priority,category,done:false,created:Date.now()});
+  save();render();toast('✅ Task added!');
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();const v=$('input').value.trim();if(!v)return;addTask(v,$('priority').value,$('category').value);$('input').value='';$('input').focus()});
+$('sampleBtn').onclick=()=>{addTask('Review quarterly report','High','Work');addTask('Buy milk, eggs & bread','Medium','Errands');addTask('30-minute walk','Low','Personal');addTask('Clean kitchen & vacuum','Medium','Home');toast('✨ Sample tasks added!')};
+$('list').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const id=+btn.closest('.task').dataset.id; const t=tasks.find(x=>x.id===id); if(!t)return;
+  if(btn.dataset.act==='toggle'){t.done=!t.done;if(t.done){let s=JSON.parse(localStorage.getItem('daydone_last')||'null');if(s!==todayStr){localStorage.setItem('daydone_last',todayStr);let cur=parseInt(localStorage.getItem(ST)||'0');localStorage.setItem(ST,cur+1)}}save();render();toast(t.done?'🎉 Task completed!':'↩️ Task reopened')}
+  else{tasks=tasks.filter(x=>x.id!==id);save();render();toast('🗑 Task deleted')}
+});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');state.tab=b.dataset.tab;render()});
+$('pFilters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;[...$('pFilters').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');state.priority=b.dataset.p;render()});
+$('cFilters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;[...$('cFilters').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');state.category=b.dataset.c;render()});
+$('clearDone').onclick=()=>{if(!tasks.some(t=>t.done))return toast('No completed tasks');tasks=tasks.filter(t=>!t.done);save();render();toast('✨ Completed tasks cleared')};
+$('clearAll').onclick=()=>{if(!tasks.length)return;if(confirm('Delete all tasks?')){tasks=[];save();render();toast('All tasks cleared')}};
+
+const now=new Date();
+$('dateBadge').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+$('todayText').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+' — Let\'s make it count!';
+render();
+</script>
+</body>
+</html>
